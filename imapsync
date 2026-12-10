@@ -2556,7 +2556,9 @@ FOLDER: foreach my $h1_fold ( @{ $sync->{h1_folders_wanted} } )
         if ( $sync->{ skipemptyfolders } or $sync->{ dry } )
         {
                 $h1_msgs_all_hash_ref = {  } ;
-                @h1_msgs = select_msgs( $sync, $sync->{ imap1 }, $h1_msgs_all_hash_ref, $sync->{ search1 }, $sync->{abletosearch1}, $h1_fold ) ;
+                my $selected = select_msgs( $sync, $sync->{ imap1 }, $h1_msgs_all_hash_ref, $sync->{ search1 }, $sync->{abletosearch1}, $h1_fold ) ;
+                next FOLDER unless defined $selected ;
+                @h1_msgs = @{ $selected } ;
 
                 $h1_msgs_nb = scalar( @h1_msgs ) ;
                 if ( 0 == $h1_msgs_nb and $sync->{ skipemptyfolders } )
@@ -2620,7 +2622,9 @@ FOLDER: foreach my $h1_fold ( @{ $sync->{h1_folders_wanted} } )
         if ( ! defined $h1_msgs_nb )
         {
                 $h1_msgs_all_hash_ref = {  } ;
-                @h1_msgs = select_msgs( $sync, $sync->{ imap1 }, $h1_msgs_all_hash_ref, $sync->{ search1 }, $sync->{abletosearch1}, $h1_fold );
+                my $selected = select_msgs( $sync, $sync->{ imap1 }, $h1_msgs_all_hash_ref, $sync->{ search1 }, $sync->{abletosearch1}, $h1_fold ) ;
+                next FOLDER unless defined $selected ;
+                @h1_msgs = @{ $selected } ;
                 $h1_msgs_nb = scalar @h1_msgs  ;
         }else{
                 # select_msgs already done.
@@ -2633,7 +2637,9 @@ FOLDER: foreach my $h1_fold ( @{ $sync->{h1_folders_wanted} } )
         $sync->{ debug } and myprint( "Host1: selecting messages of folder [$h1_fold] took ", timenext( $sync ), " s\n" ) ;
 
         my $h2_msgs_all_hash_ref = {  } ;
-        my @h2_msgs = select_msgs( $sync, $sync->{ imap2 }, $h2_msgs_all_hash_ref, $sync->{ search2 }, $sync->{abletosearch2}, $h2_fold ) ;
+        my $selected = select_msgs( $sync, $sync->{ imap2 }, $h2_msgs_all_hash_ref, $sync->{ search2 }, $sync->{abletosearch2}, $h2_fold ) ;
+        next FOLDER unless defined $selected ;
+        my @h2_msgs = @{ $selected } ;
 
         if ( ! reconnect_12_if_needed( $sync ) ) { last FOLDER ; }
 
@@ -4793,7 +4799,9 @@ sub foldersize
         }
 
         my $hash_ref = { } ;
-        my @msgs = select_msgs( $mysync, $imap, undef, $search_cmd, $abletosearch, $folder ) ;
+        my $selected = select_msgs( $mysync, $imap, undef, $search_cmd, $abletosearch, $folder ) ;
+        return unless defined $selected ;
+        my @msgs = @{ $selected } ;
         my $nb_msgs = scalar  @msgs  ;
         my $biggest_in_folder = 0 ;
         @{ $hash_ref }{ @msgs } = ( undef ) if @msgs ;
@@ -12685,7 +12693,11 @@ sub select_msgs
         }else{
                 @msgs = select_msgs_by_fetch( $mysync, $imap, $msgs_all_hash_ref, $search_cmd, $folder ) ;
         }
-        return(  @msgs ) ;
+        if ( @msgs == 1 && !defined $msgs[0] ) {
+                errors_incr( $mysync, "Could not search folder [$folder]: " . $imap->LastError . "\n" ) ;
+                return ;
+        }
+        return \@msgs ;
 
 }
 
@@ -12705,7 +12717,7 @@ sub select_msgs_by_search
         {
                 @msgs_all = $imap->messages(  ) ;
 
-                return if ( $#msgs_all == 0 && !defined  $msgs_all[0]  ) ;
+                return undef if ( $#msgs_all == 0 && !defined  $msgs_all[0]  ) ;
 
                 if ( defined  $msgs_all_hash_ref  ) {
                         @{ $msgs_all_hash_ref }{ @msgs_all } =  () ;
@@ -12738,16 +12750,7 @@ sub select_msgs_by_search_cmd
         my ( @msgs ) ;
         
         @msgs = $imap->search( $search_cmd ) ;
-        if ( $@ )
-        {
-                # Error 
-                errors_incr( $mysync, "$@\n" ) ;
-                return ;
-        }
-        else
-        {
-                return( @msgs ) ;
-        }
+        return( @msgs ) ;
 }
 
 sub select_msgs_by_fetch
@@ -12808,10 +12811,12 @@ sub select_msgs_by_age
         if ( defined $mysync->{ maxage } )
         {
                 @max = $imap->sentsince( $timestart_int - $NB_SECONDS_IN_A_DAY * $mysync->{ maxage } ) ;
+                return undef if ( @max == 1 && !defined $max[0] ) ;
         }
         if ( defined  $mysync->{ minage } )
         {
                 @min = $imap->sentbefore( $timestart_int - $NB_SECONDS_IN_A_DAY * $mysync->{ minage } ) ;
+                return undef if ( @min == 1 && !defined $min[0] ) ;
         }
 
         @msgs = msgs_from_maxmin( $mysync, \@max, \@min ) ;
