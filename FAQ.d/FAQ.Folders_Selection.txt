@@ -148,6 +148,14 @@ A good way to see what will be done is to first use:
 
   imapsync ...  --exclude "^INBOX$" --justfolders --nofoldersizes --dry
 
+If the folder name contains a regular expression character such as "+",
+escape it even inside quotes. To skip only the folder "Archive+2025":
+
+  imapsync ... --exclude "^Archive\+2025$" --justfolders --nofoldersizes --dry
+
+Without the backslash, "+" repeats the preceding "e": the pattern would
+match "Archive2025" and leave "Archive+2025" in the sync.
+
 =======================================================================
 Q. How to exclude folders matching SPAM no matter the case, 
    aka, how to be case insensitive?
