@@ -14,6 +14,8 @@ Questions answered in this FAQ are:
 
 Q. How can I install and use the imapsync Docker image on my amd64 system?
 
+Q. How can I keep the imapsync cache between Docker runs?
+
 Q. How can I install and use the imapsync Docker image on my i386 system?
 
 Q. How can I install or update only the imapsync Docker image on my system?
@@ -55,6 +57,26 @@ A. Install Docker on your system. Once Docker is installed on your system,
    all you have to do in order install and run imapsync is the command line:
 
   docker run --rm gilleslamiral/imapsync imapsync <usual imapsync arguments>
+
+======================================================================
+Q. How can I keep the imapsync cache between Docker runs?
+
+A. With --usecache, imapsync writes its cache under --tmpdir. If that
+   directory is inside a disposable container, removing the container
+   also removes its cache. Mount a directory that persists on the host.
+
+   For example, create a private directory on the host that the user in
+   the container can write to. Add this option before the image name
+   (replace /path/to/cache with the absolute path of that directory):
+
+     --mount type=bind,source=/path/to/cache,target=/cache
+
+   After the image name, add these options to your imapsync command:
+
+     --usecache --tmpdir /cache
+
+   Use the same mount and tmpdir on subsequent runs for this migration.
+   You can still use docker run --rm: the host directory survives.
 
 ======================================================================
 Q. How can I install and use the imapsync Docker image on my i386 system?
