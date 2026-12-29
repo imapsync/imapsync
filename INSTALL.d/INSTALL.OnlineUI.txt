@@ -66,26 +66,28 @@ be Windows okay but it's not done yet (April 2025).
 Some users have successfully installed a /X visual interface on
 Windows using a Linux VM machine.
 
-The web visual user interface front-end /X is compounded in four
-files: a html5 file, a CSS file, a javascript file, and a logo image:
+The web visual user interface front-end /X is compounded in five
+files: a html5 file, two CSS files, a javascript file, and a logo image:
 
 * https://imapsync.lamiral.info/X/imapsync_form_extra.html
 * https://imapsync.lamiral.info/X/imapsync_form.css
+* https://imapsync.lamiral.info/X/noscript.css
 * https://imapsync.lamiral.info/X/imapsync_form.js
 * https://imapsync.lamiral.info/X/logo_imapsync_Xn.png
 
 
 In your browser, you can do a "view source" to see the HTML file as it
-is written, and a "save" action to get it locally.  The three other
+is written, and a "save" action to get it locally.  The four other
 files can be saved the same way or with a command named "wget". I
 strongly suggest using wget and to follow the ready-to-use command
 lines given below.
 
-Those four files can be put anywhere on a web server, as long as they
+Those five files can be put anywhere on a web server, as long as they
 stand in the same directory. If you want to put them in different
 directories, just change the content of imapsync_form_extra.html to
-reflect the change, ie, change the two lines referencing
-imapsync_form.css and imapsync_form.js href="imapsync_form.css" (near
+reflect the change, ie, change the three lines referencing
+imapsync_form.css, noscript.css and imapsync_form.js
+href="imapsync_form.css" href="noscript.css" (near
 the beginning of imapsync_form_extra.html) src="imapsync_form.js"
 (near the end of imapsync_form_extra.html) I let you change the image
 logo as an exercise, since it's safe if you fail.
@@ -148,7 +150,7 @@ https://imapsync.lamiral.info/imapsync
 This file is the program file used verbatim for the service given at
 https://imapsync.lamiral.info/X/
 
-You will copy the three files imapsync_form.* on a directory that is
+You will copy the five files listed above on a directory that is
 exported by your HTTP server.
 
 You will copy the imapsync script on the cgi-bin/ directory allowing
@@ -379,6 +381,7 @@ it has to be served by the webserver.
   wget -N \
   https://imapsync.lamiral.info/X/imapsync_form_extra.html \
   https://imapsync.lamiral.info/X/imapsync_form.css \
+  https://imapsync.lamiral.info/X/noscript.css \
   https://imapsync.lamiral.info/X/imapsync_form.js \
   https://imapsync.lamiral.info/X/logo_imapsync_Xn.png
   ln -s imapsync_form_extra.html index.html
@@ -424,6 +427,7 @@ Then:
   wget -N \
   https://imapsync.lamiral.info/X/imapsync_form_extra.html \
   https://imapsync.lamiral.info/X/imapsync_form.css \
+  https://imapsync.lamiral.info/X/noscript.css \
   https://imapsync.lamiral.info/X/imapsync_form.js \
   https://imapsync.lamiral.info/X/logo_imapsync_Xn.png
   ln -s imapsync_form_extra.html index.html
@@ -620,25 +624,25 @@ the Apache user, user "www-data" for Debian, user "apache" for Centos.
 If you encounter this issue:
 
 Failed to find a valid digest in the 'integrity' attribute for resource 
-'https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js' 
-with computed SHA-256 integrity 'kZMXypKF3if9/5v2tP9UHBvS/535tSyH7vjszruyCso='. 
+'https://code.jquery.com/jquery-4.1.0.min.js' 
+with computed SHA-256 integrity '...'. 
 The resource has been blocked.
 
 It may be because of AdBlock.
 
 Verification:
 
-  wget https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js
-  cat jquery.min.js | openssl dgst -sha384 -binary | openssl base64 -A
+  wget https://code.jquery.com/jquery-4.1.0.min.js
+  cat jquery-4.1.0.min.js | openssl dgst -sha384 -binary | openssl base64 -A
 
 gives exactly what is in imapsync_form_extra.html
 
   more imapsync_form_extra.html
 ...
-src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"
-integrity="sha384-xBuQ/xzmlsLoJpyjoggmTEz8OWUFM0/RC5BsqQBDX2v5cMvDHcMakNTNrHIW2I5f"
+src="https://code.jquery.com/jquery-4.1.0.min.js"
+integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2"
 
-So if your https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js
+So if your https://code.jquery.com/jquery-4.1.0.min.js
 is not what it should be, your access looks compromised.
 
 Thanks to Dominik Ulrich for this insight!

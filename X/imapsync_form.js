@@ -16,7 +16,11 @@ $(document).ready(
     {
     "use strict";
     // Bootstrap popover and tooltip
-    $("[data-toggle='tooltip']").tooltip();
+    // data-toggle is for the pages with Bootstrap 3, data-bs-toggle for the pages with Bootstrap 5
+    $("[data-toggle='tooltip'], [data-bs-toggle='tooltip']").tooltip();
+    // Bootstrap 5 also copies the tooltip of an input to its aria-label,
+    // screen readers would then read the tooltip instead of the <label>
+    $("input[data-bs-toggle='tooltip']").removeAttr( "aria-label" ) ;
 
     var readyStateStr = {
     "0": "Request not initialized",
